@@ -13,6 +13,7 @@ import {
   hasSession,
   isValidSessionId,
   listSessions,
+  renameSession,
   terminateSession
 } from './tmux.js';
 
@@ -67,6 +68,18 @@ app.get(
     const lines = Number.parseInt(req.query.lines || '10000', 10);
     const history = await captureSessionHistory(config, req.params.id, lines);
     res.json({ id: req.params.id, history });
+  })
+);
+
+app.patch(
+  '/api/sessions/:id',
+  asyncRoute(async (req, res) => {
+    const id = req.params.id;
+    if (!(await hasSession(config, id))) {
+      throw Object.assign(new Error('unknown session'), { status: 404 });
+    }
+    const nextId = await renameSession(config, id, req.body?.name);
+    res.json({ id: nextId, previousId: id });
   })
 );
 

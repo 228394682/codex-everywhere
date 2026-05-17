@@ -43,7 +43,7 @@ test('creates sessions with a sanitized user name and yolo mode enabled by defau
   });
   const args = fs.readFileSync(argsFile, 'utf8').trim().split('\n');
 
-  assert.match(id, /^codex-web-demo-session-[a-f0-9]{6}$/);
+  assert.match(id, /^codex-web-我的-demo-session-[a-f0-9]{6}$/u);
   assert.deepEqual(args, [
     'new-session',
     '-d',

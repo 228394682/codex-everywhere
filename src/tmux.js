@@ -16,14 +16,14 @@ const execTmux = (config, args) =>
 export const isValidSessionId = (id, prefix) =>
   typeof id === 'string' &&
   id.startsWith(prefix) &&
-  /^[A-Za-z0-9_.:-]+$/.test(id);
+  /^[\p{Letter}\p{Number}_.:-]+$/u.test(id);
 
 const slugSessionName = (name) => {
   if (typeof name !== 'string') return '';
   return name
     .normalize('NFKD')
     .toLowerCase()
-    .replace(/[^a-z0-9_.:-]+/g, '-')
+    .replace(/[^\p{Letter}\p{Number}_.:-]+/gu, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 48);
 };
@@ -86,6 +86,15 @@ export async function createSession(config, cwd, cols, rows, options = {}) {
     command
   ]);
   return id;
+}
+
+export async function renameSession(config, id, name) {
+  if (!isValidSessionId(id, config.sessionPrefix)) {
+    throw Object.assign(new Error('invalid session id'), { status: 400 });
+  }
+  const nextId = makeSessionId(config.sessionPrefix, name);
+  await execTmux(config, ['rename-session', '-t', id, nextId]);
+  return nextId;
 }
 
 export async function hasSession(config, id) {

@@ -8,6 +8,10 @@ const createCancel = document.querySelector('#create-cancel');
 const sessionNameInput = document.querySelector('#session-name');
 const cwdInput = document.querySelector('#cwd');
 const yoloInput = document.querySelector('#yolo');
+const editForm = document.querySelector('#edit-form');
+const editDialog = document.querySelector('#edit-dialog');
+const editCancel = document.querySelector('#edit-cancel');
+const editSessionNameInput = document.querySelector('#edit-session-name');
 const rootsEl = document.querySelector('#roots');
 const statusEl = document.querySelector('#status');
 const refreshButton = document.querySelector('#refresh');
@@ -50,6 +54,8 @@ let sessions = [];
 let activeId = null;
 let socket = null;
 let mobileInputComposing = false;
+let editingSessionId = null;
+let sessionPrefix = '';
 
 const isMobile = () => mobileQuery.matches;
 
@@ -84,6 +90,13 @@ const sendInput = (data) => {
   socket.send(JSON.stringify({ type: 'input', data }));
   setStatus('');
   return true;
+};
+
+const getEditableSessionName = (id) => {
+  const withoutPrefix = sessionPrefix && id.startsWith(sessionPrefix)
+    ? id.slice(sessionPrefix.length)
+    : id;
+  return withoutPrefix.replace(/-[a-f0-9]{6}$/i, '');
 };
 
 const preventPageZoom = (event) => {
@@ -146,20 +159,41 @@ const renderSessions = () => {
     return;
   }
   for (const session of sessions) {
+    const item = document.createElement('div');
     const button = document.createElement('button');
     const name = document.createElement('strong');
     const cwd = document.createElement('small');
     const meta = document.createElement('small');
+    const actions = document.createElement('div');
+    const editButton = document.createElement('button');
 
+    item.className = `session${session.id === activeId ? ' active' : ''}`;
     button.type = 'button';
-    button.className = `session${session.id === activeId ? ' active' : ''}`;
+    button.className = 'session-main';
     name.textContent = session.id;
     cwd.textContent = session.cwd;
     meta.textContent = `${session.attached} 个连接 - ${new Date(session.createdAt).toLocaleString()}`;
     button.append(name, cwd, meta);
     button.addEventListener('click', () => attach(session.id));
-    sessionsEl.append(button);
+
+    actions.className = 'session-actions';
+    editButton.type = 'button';
+    editButton.textContent = '编辑';
+    editButton.addEventListener('click', () => openEditDialog(session));
+    actions.append(editButton);
+
+    item.append(button, actions);
+    sessionsEl.append(item);
   }
+};
+
+const openEditDialog = (session) => {
+  setStatus('');
+  editingSessionId = session.id;
+  editSessionNameInput.value = getEditableSessionName(session.id);
+  editDialog.showModal();
+  editSessionNameInput.focus();
+  editSessionNameInput.select();
 };
 
 const refresh = async () => {
@@ -252,6 +286,32 @@ newSessionButton.addEventListener('click', () => {
 
 createCancel.addEventListener('click', () => {
   createDialog.close();
+});
+
+editForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!editingSessionId) return;
+  try {
+    setStatus('');
+    const renamed = await api(`/api/sessions/${encodeURIComponent(editingSessionId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ name: editSessionNameInput.value })
+    });
+    editDialog.close();
+    if (activeId === editingSessionId) {
+      activeId = renamed.id;
+      activeTitle.textContent = renamed.id;
+    }
+    editingSessionId = null;
+    await refresh();
+  } catch (error) {
+    setStatus(error.message);
+  }
+});
+
+editCancel.addEventListener('click', () => {
+  editingSessionId = null;
+  editDialog.close();
 });
 
 refreshButton.addEventListener('click', async () => {
@@ -374,6 +434,7 @@ window.addEventListener('resize', fit);
 
 (async () => {
   const config = await api('/api/config');
+  sessionPrefix = config.sessionPrefix || '';
   rootsEl.textContent = `允许的工作区：${config.workspaceRoots.join(', ')}`;
   cwdInput.value = config.workspaceRoots[0] || '';
   fit();

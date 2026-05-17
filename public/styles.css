@@ -118,7 +118,8 @@ input[type="checkbox"] {
   accent-color: #66d9a8;
 }
 
-#create-dialog {
+#create-dialog,
+#edit-dialog {
   width: min(420px, calc(100vw - 32px));
   padding: 16px;
   border: 1px solid #37424e;
@@ -127,15 +128,18 @@ input[type="checkbox"] {
   color: #e8edf2;
 }
 
-#create-dialog::backdrop {
+#create-dialog::backdrop,
+#edit-dialog::backdrop {
   background: rgb(0 0 0 / 0.58);
 }
 
-#create-dialog header {
+#create-dialog header,
+#edit-dialog header {
   margin-bottom: 6px;
 }
 
-#create-cancel {
+#create-cancel,
+#edit-cancel {
   min-height: 32px;
 }
 
@@ -193,6 +197,28 @@ input[type="checkbox"] {
 
 .session.active {
   border-color: #66d9a8;
+}
+
+.session-main {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.session-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.session-actions button {
+  min-height: 30px;
+  padding: 0 10px;
 }
 
 .session small {

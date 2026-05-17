@@ -41,6 +41,19 @@
         </div>
       </form>
     </dialog>
+    <dialog id="edit-dialog" aria-labelledby="edit-dialog-title">
+      <form id="edit-form" method="dialog">
+        <header>
+          <h2 id="edit-dialog-title">编辑会话</h2>
+          <button id="edit-cancel" type="button" aria-label="关闭">关闭</button>
+        </header>
+        <label for="edit-session-name">会话名称</label>
+        <input id="edit-session-name" name="name" autocomplete="off" spellcheck="false" required />
+        <div class="dialog-actions">
+          <button type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
     <main>
       <div id="topbar">
         <button id="drawer-toggle" type="button" aria-expanded="true" aria-controls="sidebar">会话</button>
