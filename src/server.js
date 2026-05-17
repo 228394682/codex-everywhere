@@ -8,6 +8,7 @@ import { WebSocket, WebSocketServer } from 'ws';
 
 import { assertWorkspaceAllowed, loadConfig } from './config.js';
 import {
+  captureSessionHistory,
   createSession,
   hasSession,
   isValidSessionId,
@@ -22,6 +23,7 @@ const app = express();
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '32kb' }));
+app.use('/vendor/xterm', express.static(path.join(rootDir, 'node_modules/@xterm/xterm/css')));
 app.use('/vendor/xterm', express.static(path.join(rootDir, 'node_modules/@xterm/xterm/lib')));
 app.use('/vendor/xterm-fit', express.static(path.join(rootDir, 'node_modules/@xterm/addon-fit/lib')));
 app.use(express.static(path.join(rootDir, 'public')));
@@ -51,8 +53,20 @@ app.post(
     const cwd = assertWorkspaceAllowed(req.body?.cwd, config.workspaceRoots);
     const cols = Number.parseInt(req.body?.cols, 10) || config.defaultCols;
     const rows = Number.parseInt(req.body?.rows, 10) || config.defaultRows;
-    const id = await createSession(config, cwd, cols, rows);
+    const id = await createSession(config, cwd, cols, rows, {
+      name: req.body?.name,
+      yolo: req.body?.yolo !== false
+    });
     res.status(201).json({ id, cwd });
+  })
+);
+
+app.get(
+  '/api/sessions/:id/history',
+  asyncRoute(async (req, res) => {
+    const lines = Number.parseInt(req.query.lines || '10000', 10);
+    const history = await captureSessionHistory(config, req.params.id, lines);
+    res.json({ id: req.params.id, history });
   })
 );
 

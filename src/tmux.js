@@ -18,7 +18,21 @@ export const isValidSessionId = (id, prefix) =>
   id.startsWith(prefix) &&
   /^[A-Za-z0-9_.:-]+$/.test(id);
 
-export function makeSessionId(prefix) {
+const slugSessionName = (name) => {
+  if (typeof name !== 'string') return '';
+  return name
+    .normalize('NFKD')
+    .toLowerCase()
+    .replace(/[^a-z0-9_.:-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48);
+};
+
+export function makeSessionId(prefix, name) {
+  const slug = slugSessionName(name);
+  if (slug) {
+    return `${prefix}${slug}-${crypto.randomBytes(3).toString('hex')}`;
+  }
   const stamp = new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
   return `${prefix}${stamp}-${crypto.randomBytes(3).toString('hex')}`;
 }
@@ -53,8 +67,11 @@ export async function listSessions(config) {
     .filter((session) => session.id.startsWith(config.sessionPrefix));
 }
 
-export async function createSession(config, cwd, cols, rows) {
-  const id = makeSessionId(config.sessionPrefix);
+export async function createSession(config, cwd, cols, rows, options = {}) {
+  const id = makeSessionId(config.sessionPrefix, options.name);
+  const command = options.yolo === false
+    ? config.codexCommand
+    : `${config.codexCommand} --dangerously-bypass-approvals-and-sandbox`;
   await execTmux(config, [
     'new-session',
     '-d',
@@ -66,7 +83,7 @@ export async function createSession(config, cwd, cols, rows) {
     String(cols || config.defaultCols),
     '-y',
     String(rows || config.defaultRows),
-    config.codexCommand
+    command
   ]);
   return id;
 }
@@ -79,6 +96,22 @@ export async function hasSession(config, id) {
   } catch {
     return false;
   }
+}
+
+export async function captureSessionHistory(config, id, lineCount = 10000) {
+  if (!isValidSessionId(id, config.sessionPrefix)) {
+    throw Object.assign(new Error('invalid session id'), { status: 400 });
+  }
+  const boundedLineCount = Math.min(Math.max(Number.parseInt(lineCount, 10) || 10000, 1), 20000);
+  return execTmux(config, [
+    'capture-pane',
+    '-p',
+    '-J',
+    '-S',
+    `-${boundedLineCount}`,
+    '-t',
+    id
+  ]);
 }
 
 export async function terminateSession(config, id) {
