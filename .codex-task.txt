@@ -1,0 +1,12 @@
+Build a Node.js browser-accessible Codex session service in this git repo.
+
+Requirements:
+1. Use Node.js with Express, ws, node-pty, and an xterm.js frontend.
+2. Persistent browser-accessible Codex sessions must be backed by tmux so browser disconnects do not stop the Codex/tmux session.
+3. Implement session create/list/attach/terminate plus a simple web UI.
+4. Enforce configurable workspace-root allowlisting for repo paths.
+5. Include package.json, source files, and README with run/setup notes.
+6. Keep dependencies minimal and code concise but production-aware.
+7. After coding, run validation (tests if present, otherwise startup/smoke validation) and summarize changes/results.
+
+Please perform the edits directly in this repo and complete the work end-to-end.

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Codex Sessions</title>
+    <link rel="stylesheet" href="/vendor/xterm/xterm.css" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <aside>
+      <header>
+        <h1>Codex Sessions</h1>
+        <button id="refresh" type="button">Refresh</button>
+      </header>
+      <form id="create-form">
+        <label for="cwd">Workspace path</label>
+        <input id="cwd" name="cwd" autocomplete="off" spellcheck="false" required />
+        <button type="submit">New session</button>
+      </form>
+      <p id="roots"></p>
+      <nav id="sessions" aria-label="Sessions"></nav>
+    </aside>
+    <main>
+      <div id="topbar">
+        <strong id="active-title">No session attached</strong>
+        <button id="terminate" type="button" disabled>Terminate</button>
+      </div>
+      <div id="terminal"></div>
+    </main>
+
+    <script src="/vendor/xterm/xterm.js"></script>
+    <script src="/vendor/xterm-fit/addon-fit.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
