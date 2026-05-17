@@ -38,6 +38,7 @@ test('captures pane history from tmux with a bounded line count', async () => {
 
   assert.equal(history, 'one\ntwo\n');
   assert.match(args, /capture-pane/);
+  assert.match(args, /-e/);
   assert.match(args, /-S\n-20000/);
   assert.match(args, /-t\ncodex-web-abc/);
 });

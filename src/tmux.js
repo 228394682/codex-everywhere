@@ -123,6 +123,7 @@ export async function captureSessionHistory(config, id, lineCount = 10000) {
   return execTmux(config, [
     'capture-pane',
     '-p',
+    '-e',
     '-J',
     '-S',
     `-${boundedLineCount}`,

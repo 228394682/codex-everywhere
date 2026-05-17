@@ -1,4 +1,5 @@
 import { getInitialActiveSessionId, getInitialDrawerOpen } from './drawer-state.js';
+import { ansiToHtml } from './ansi.js';
 
 const sessionsEl = document.querySelector('#sessions');
 const form = document.querySelector('#create-form');
@@ -245,7 +246,7 @@ const loadHistory = async () => {
   setHistoryOpen(true);
   historyContent.textContent = '正在加载历史记录...';
   const data = await api(`/api/sessions/${encodeURIComponent(activeId)}/history?lines=10000`);
-  historyContent.textContent = data.history || '暂无历史记录';
+  historyContent.innerHTML = ansiToHtml(data.history || '暂无历史记录');
   if (historyContent.scrollTop === 0) {
     historyContent.scrollTop = historyContent.scrollHeight;
   }

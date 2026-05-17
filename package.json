@@ -6,7 +6,7 @@
   "description": "Browser-accessible Codex sessions backed by tmux.",
   "scripts": {
     "start": "node src/server.js",
-    "check": "node --check src/server.js && node --check src/config.js && node --check src/auth.js && node --check src/tmux.js && node --check public/app.js && node --check public/drawer-state.js",
+    "check": "node --check src/server.js && node --check src/config.js && node --check src/auth.js && node --check src/tmux.js && node --check public/app.js && node --check public/ansi.js && node --check public/drawer-state.js",
     "test": "node --test"
   },
   "dependencies": {
