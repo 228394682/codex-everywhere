@@ -14,6 +14,7 @@ import {
   isValidSessionId,
   listSessions,
   renameSession,
+  stabilizeSessionWindowSize,
   terminateSession
 } from './tmux.js';
 
@@ -121,6 +122,7 @@ wss.on('connection', async (ws, _req, url) => {
     ws.close(1008, 'unknown session');
     return;
   }
+  await stabilizeSessionWindowSize(config, id);
 
   const term = pty.spawn(config.tmuxBin, [...config.tmuxArgs, 'attach-session', '-t', id], {
     name: 'xterm-256color',

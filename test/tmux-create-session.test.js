@@ -17,7 +17,8 @@ before(() => {
   fs.writeFileSync(
     fakeTmux,
     `#!/bin/sh
-printf '%s\\n' "$@" > "${argsFile}"
+printf '%s\\n' '---' >> "${argsFile}"
+printf '%s\\n' "$@" >> "${argsFile}"
 `
   );
   fs.chmodSync(fakeTmux, 0o755);
@@ -28,6 +29,7 @@ after(() => {
 });
 
 test('creates sessions with a sanitized user name and yolo mode enabled by default', async () => {
+  fs.writeFileSync(argsFile, '');
   const config = {
     tmuxBin: fakeTmux,
     tmuxArgs: [],
@@ -41,10 +43,10 @@ test('creates sessions with a sanitized user name and yolo mode enabled by defau
     name: '我的 Demo Session',
     yolo: true
   });
-  const args = fs.readFileSync(argsFile, 'utf8').trim().split('\n');
+  const commands = fs.readFileSync(argsFile, 'utf8').split('---\n').map((command) => command.trim()).filter(Boolean);
 
   assert.match(id, /^codex-web-我的-demo-session-[a-f0-9]{6}$/u);
-  assert.deepEqual(args, [
+  assert.deepEqual(commands[0].split('\n'), [
     'new-session',
     '-d',
     '-s',
@@ -57,9 +59,17 @@ test('creates sessions with a sanitized user name and yolo mode enabled by defau
     '24',
     'codex --dangerously-bypass-approvals-and-sandbox'
   ]);
+  assert.deepEqual(commands[1].split('\n'), [
+    'set-window-option',
+    '-t',
+    id,
+    'window-size',
+    'largest'
+  ]);
 });
 
 test('creates sessions without yolo when disabled', async () => {
+  fs.writeFileSync(argsFile, '');
   const config = {
     tmuxBin: fakeTmux,
     tmuxArgs: [],

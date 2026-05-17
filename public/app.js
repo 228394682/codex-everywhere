@@ -203,6 +203,7 @@ const refresh = async () => {
 };
 
 const attach = (id) => {
+  if (id === activeId && socket?.readyState !== WebSocket.CLOSED) return;
   if (socket) socket.close();
   setStatus('');
   activeId = id;

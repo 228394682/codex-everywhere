@@ -85,7 +85,15 @@ export async function createSession(config, cwd, cols, rows, options = {}) {
     String(rows || config.defaultRows),
     command
   ]);
+  await stabilizeSessionWindowSize(config, id);
   return id;
+}
+
+export async function stabilizeSessionWindowSize(config, id) {
+  if (!isValidSessionId(id, config.sessionPrefix)) {
+    throw Object.assign(new Error('invalid session id'), { status: 400 });
+  }
+  await execTmux(config, ['set-window-option', '-t', id, 'window-size', 'largest']);
 }
 
 export async function renameSession(config, id, name) {
