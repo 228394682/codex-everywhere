@@ -35,7 +35,9 @@ export function loadConfig(env = process.env) {
     tmuxBin: env.TMUX_BIN || 'tmux',
     tmuxArgs,
     defaultCols: Number.parseInt(env.CODEX_WEB_DEFAULT_COLS || '120', 10),
-    defaultRows: Number.parseInt(env.CODEX_WEB_DEFAULT_ROWS || '36', 10)
+    defaultRows: Number.parseInt(env.CODEX_WEB_DEFAULT_ROWS || '36', 10),
+    authPassword: env.CODEX_WEB_PASSWORD || '',
+    authCookieMaxAgeMs: (Number.parseFloat(env.CODEX_WEB_AUTH_DAYS || '30') || 30) * 24 * 60 * 60 * 1000
   };
 }
 

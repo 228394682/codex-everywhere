@@ -122,3 +122,12 @@ test('mobile layout is constrained to viewport width without horizontal scrollin
   assert.match(css, /overflow-x: hidden/);
   assert.match(css, /min-width: 0/);
 });
+
+test('session text wraps instead of forcing a single line', () => {
+  const css = fs.readFileSync('public/styles.css', 'utf8');
+
+  assert.match(css, /\.session strong,\s*\.session small\s*{[^}]*overflow-wrap: anywhere/s);
+  assert.match(css, /#active-title\s*{[^}]*overflow-wrap: anywhere/s);
+  assert.doesNotMatch(css, /\.session small\s*{[^}]*white-space: nowrap/s);
+  assert.doesNotMatch(css, /#active-title\s*{[^}]*white-space: nowrap/s);
+});

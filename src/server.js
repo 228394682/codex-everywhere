@@ -6,6 +6,11 @@ import express from 'express';
 import pty from 'node-pty';
 import { WebSocket, WebSocketServer } from 'ws';
 
+import {
+  getAuthCookieHeader,
+  isAuthorizedRequest,
+  verifyPassword
+} from './auth.js';
 import { assertWorkspaceAllowed, loadConfig } from './config.js';
 import {
   captureSessionHistory,
@@ -28,6 +33,34 @@ app.use(express.json({ limit: '32kb' }));
 app.use('/vendor/xterm', express.static(path.join(rootDir, 'node_modules/@xterm/xterm/css')));
 app.use('/vendor/xterm', express.static(path.join(rootDir, 'node_modules/@xterm/xterm/lib')));
 app.use('/vendor/xterm-fit', express.static(path.join(rootDir, 'node_modules/@xterm/addon-fit/lib')));
+
+app.post('/api/auth/login', (req, res) => {
+  if (!config.authPassword) {
+    res.status(204).end();
+    return;
+  }
+  if (!verifyPassword(config, req.body?.password)) {
+    res.status(401).json({ error: 'invalid password' });
+    return;
+  }
+  res.setHeader('set-cookie', getAuthCookieHeader(config, { secure: req.secure }));
+  res.status(204).end();
+});
+
+app.use((req, res, next) => {
+  if (isAuthorizedRequest(config, req)) {
+    next();
+    return;
+  }
+
+  if (req.path.startsWith('/api/')) {
+    res.status(401).json({ error: 'authentication required' });
+    return;
+  }
+
+  res.status(200).sendFile(path.join(rootDir, 'public/login.html'));
+});
+
 app.use(express.static(path.join(rootDir, 'public')));
 
 const asyncRoute = (fn) => (req, res, next) =>
@@ -105,6 +138,11 @@ const wss = new WebSocketServer({ noServer: true });
 server.on('upgrade', (req, socket, head) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   if (url.pathname !== '/ws/attach') {
+    socket.destroy();
+    return;
+  }
+  if (!isAuthorizedRequest(config, req)) {
+    socket.write('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n');
     socket.destroy();
     return;
   }

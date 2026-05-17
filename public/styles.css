@@ -221,11 +221,14 @@ input[type="checkbox"] {
   padding: 0 10px;
 }
 
+.session strong,
+.session small {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
 .session small {
   color: #aeb8c4;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 main {
@@ -244,9 +247,8 @@ main {
 }
 
 #active-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 #terminal {

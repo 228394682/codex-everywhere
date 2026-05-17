@@ -26,6 +26,8 @@ Environment variables:
 - `CODEX_WEB_WORKSPACE_ROOTS`: comma-separated allowlist of workspace roots. Defaults to this repo.
 - `CODEX_WEB_CODEX_COMMAND`: command started in each new tmux session. Defaults to `codex`.
 - `CODEX_WEB_SESSION_PREFIX`: tmux session prefix. Defaults to `codex-web-`.
+- `CODEX_WEB_PASSWORD`: optional access password. When set, browsers must log in before accessing the app, API, or WebSocket attach endpoint.
+- `CODEX_WEB_AUTH_DAYS`: number of days a successful browser login stays valid. Defaults to `30`.
 - `TMUX_BIN`: tmux executable. Defaults to `tmux`.
 - `CODEX_WEB_TMUX_SOCKET`: optional absolute tmux socket path passed as `tmux -S`.
 - `CODEX_WEB_TMUX_SOCKET_NAME`: optional tmux socket name passed as `tmux -L`.
